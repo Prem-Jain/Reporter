@@ -1,0 +1,411 @@
+:root {
+    --primary-color: #776B5D;
+    --success-color: #ACE1AF;
+    --error-color: #FF6961;
+    --border-color: #d5d5d5;
+    --bg-color: #f4f4f4;
+    --white: #ffffff;
+    --font-family: "Poppins", sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+.hidden {
+    display: none !important;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    text-align: center;
+    color: var(--primary-color);
+}
+
+.flash-message {
+    text-align: center;
+}
+
+body {
+    font-family: var(--font-family);
+    font-size: 16px;
+    margin: 0;
+    margin-bottom: 50px;
+    overflow-x: hidden;
+}
+
+.commonButton {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 7px;
+    font-size: 14px;
+    margin: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.commonButton:hover {
+    filter: brightness(90%);
+}
+
+a {
+    text-decoration: none;
+}
+
+.saveButton {
+    background-color: var(--success-color);
+}
+
+/* Table Styles moved from Report.html */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background-color: var(--white);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+th,
+td {
+    border: 1px solid #ddd;
+    padding: 12px;
+    text-align: center;
+}
+
+th {
+    background-color: var(--primary-color);
+    color: var(--white);
+    font-weight: 600;
+}
+
+tr:hover {
+    background-color: #f9f9f9;
+    cursor: pointer;
+}
+
+.action-row td {
+    background-color: #fdfdfd;
+    padding: 15px;
+}
+
+.cancelBtn {
+    width: 50%;
+    padding: 10px;
+    background-color: #e0e0e0;
+}
+
+.card-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* Modal Overlay */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(4px);
+}
+
+/* Modal Content */
+.modal-content {
+    background-color: var(--white);
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    width: 90%;
+    max-width: 400px;
+    text-align: center;
+    animation: modalFadeIn 0.3s ease-out;
+}
+
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-content h3 {
+    margin-top: 0;
+}
+
+.modal-actions {
+    margin-top: 25px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+.modal-actions button {
+    margin: 0;
+}
+
+/* ... remaining styles ... */
+@media (max-width:400px) {
+    .card-list {
+        justify-content: center;
+    }
+
+    .generateReport {
+        flex-direction: column;
+    }
+
+    .graph-input-container {
+        flex-direction: column;
+        align-items: flex-start !important;
+    }
+
+    .graph-inner-container {
+        margin: 10px 0 !important;
+    }
+
+    .graph-inner-container label {
+        width: 25%;
+    }
+}
+
+@media (min-width:400px) {
+    .card-list {
+        margin: 0 100px;
+    }
+}
+
+.card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 25px;
+    width: 250px;
+}
+
+.card input[type="text"],
+input[type="number"] {
+    width: calc(100% - 10px);
+    padding: 10px 0px 10px 10px;
+    border-radius: 7px;
+    border: 2px solid #d5d5d5;
+}
+
+input[type="date"] {
+    padding: 7px;
+    border: 2px solid #d5d5d5;
+    border-radius: 7px;
+    font-size: 16px;
+    background: white;
+    color: black;
+    outline: none;
+    transition: 0.3s;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    cursor: pointer;
+    text-align: center;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(30%);
+    cursor: pointer;
+    width: 20px;
+    height: 20px;
+}
+
+.generateReport {
+    border: 2px solid #d5d5d5;
+    padding: 25px;
+    margin: 25px;
+    border-radius: 7px;
+    display: flex;
+    justify-content: center;
+}
+
+.generateBtn {
+    padding: 15px;
+}
+
+.report-form {
+    width: 95%;
+    max-width: 800px;
+    padding: 15px;
+    border: 2px solid #d5d5d5;
+    border-radius: 7px;
+    margin: 0 auto;
+}
+
+.selection {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 14px;
+    border-radius: 5px;
+    background-color: #fff;
+    color: #333;
+    cursor: pointer;
+    outline: none;
+    border: 2px solid #d5d5d5;
+}
+
+option {
+    font-size: 14px;
+    background: #fff;
+    color: #333;
+}
+
+/* For WebKit browsers (Chrome, Safari, Edge) */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.report-label {
+    font-weight: bold;
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.reportSaveBtn {
+    width: 50%;
+    padding: 10px;
+}
+
+.graph-input-container {
+    border-radius: 7px;
+    border: 2px solid #e5e5e5;
+    padding: 15px;
+    margin: 0 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.graph-input-container select {
+    padding: 8px;
+    border: 2px solid #e5e5e5;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+.graph-inner-container {
+    margin: 5px;
+}
+
+/* --- Excel-like Entry Table Styles --- */
+.entry-container {
+    width: 100%;
+    max-width: 1400px;
+    margin: 20px auto;
+    background: var(--white);
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    overflow-x: auto;
+    border: 1px solid #eee;
+}
+
+.entry-table {
+    width: 100%;
+    min-width: 900px;
+    /* Better width for desktop */
+    border-collapse: collapse;
+}
+
+.entry-table th {
+    background-color: #f8f9fa;
+    color: var(--primary-color);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    padding: 10px;
+    border-bottom: 2px solid #eee;
+}
+
+.entry-table td {
+    padding: 0;
+    border: 1px solid #eee;
+}
+
+.entry-table input,
+.entry-table select {
+    width: 100%;
+    border: none;
+    padding: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    background: transparent;
+    outline: none;
+    transition: background 0.2s;
+}
+
+.entry-table select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23776B5D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-color: #fdfdfd;
+    padding-right: 30px;
+}
+
+.entry-table input:focus,
+.entry-table select:focus {
+    background-color: #fff;
+    box-shadow: inset 0 0 0 2px var(--success-color);
+}
+
+.entry-table tr:hover td {
+    background-color: #fafafa;
+}
+
+/* --- Mobile Responsiveness --- */
+@media (max-width: 768px) {
+    .entry-container {
+        width: 100%;
+        margin: 10px 0;
+        border-radius: 0;
+        padding: 5px;
+    }
+
+    table {
+        display: block;
+        width: 100% !important;
+        overflow-x: hidden;
+        background: #fff;
+    }
+
+    .entry-table {
+        min-width: 0 !important;
+    }
+
+    .report-form {
+        width: 100% !important;
+    }
+
+    h1,
+    h2 {
+        font-size: 1.5rem;
+    }
+
+    .openbtn {
+        width: 100%;
+        left: 0;
+        position: sticky;
+    }
+}

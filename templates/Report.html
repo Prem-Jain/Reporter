@@ -1,0 +1,206 @@
+{% extends "Navigation.html" %}
+{% block title %}Report{% endblock %}
+{% block content %}
+
+<link rel="stylesheet" href="{{url_for('static', filename='Stylesheets/Style.css')}}">
+<script src="{{url_for('static', filename='js/report.js')}}"></script>
+<title>Reports</title>
+
+<!-- Flash Messages -->
+
+<style>
+    /* Responsive Table Styles for Report Entry */
+    @media screen and (max-width: 768px) {
+        .entry-container {
+            padding: 10px;
+        }
+
+        #entryTable,
+        #entryTable thead,
+        #entryTable tbody,
+        #entryTable th,
+        #entryTable td,
+        #entryTable tr,
+        .reports-list-table,
+        .reports-list-table thead,
+        .reports-list-table tbody,
+        .reports-list-table th,
+        .reports-list-table td,
+        .reports-list-table tr {
+            display: block;
+        }
+
+        #entryTable thead tr,
+        .reports-list-table thead tr {
+            position: absolute;
+            top: -9999px;
+            left: -9999px;
+        }
+
+        .entry-row,
+        .report-item-row {
+            border: 1px solid #ccc;
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background: #fff;
+            position: relative;
+        }
+
+        .entry-row td,
+        .report-item-row td {
+            border: none;
+            position: relative;
+            padding-left: 45%;
+            margin-bottom: 10px;
+            min-height: 35px;
+            display: flex;
+            align-items: center;
+            text-align: left;
+        }
+
+        .entry-row td:before,
+        .report-item-row td:before {
+            position: absolute;
+            left: 10px;
+            width: 40%;
+            padding-right: 10px;
+            white-space: nowrap;
+            content: attr(data-label);
+            font-weight: bold;
+            color: #776B5D;
+        }
+
+        .entry-row td:last-child,
+        .action-row td {
+            justify-content: center;
+            padding-left: 0;
+            border-top: 1px solid #eee;
+            margin-top: 10px;
+            padding-top: 10px;
+        }
+
+        .entry-row td:last-child:before,
+        .action-row td:before {
+            content: none;
+        }
+
+        .action-row {
+            border: none;
+            margin-top: -20px;
+            margin-bottom: 20px;
+            padding-top: 0;
+        }
+
+        .entry-row select,
+        .entry-row input {
+            width: 100% !important;
+            box-sizing: border-box;
+        }
+    }
+</style>
+
+<div class="entry-container">
+    <div
+        style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+        <h2 style="margin: 0;">Add Reports</h2>
+        <div>
+            <label><b>Entry Date: </b></label>
+            <input type="date" id="batch-date">
+        </div>
+    </div>
+
+    <table class="entry-table" id="entryTable">
+        <thead>
+            <tr>
+                <th style="width: 25%;">Agent</th>
+                <th style="width: 25%;">Category</th>
+                <th style="width: 15%;">Price</th>
+                <th style="width: 15%;">Bags</th>
+                <th style="width: 15%;">Kgs</th>
+                <th style="width: 5%;"></th>
+            </tr>
+        </thead>
+        <tbody id="entryBody">
+            <!-- Rows will be added here via JS -->
+        </tbody>
+    </table>
+
+    <div style="display: flex; gap: 10px; margin-top: 20px;">
+        <button type="button" class="commonButton saveButton" style="flex: 1; padding: 12px;" onclick="saveBatch()">Save
+            All Entries</button>
+        <button type="button" class="commonButton" style="padding: 12px; background-color: #eee;"
+            onclick="addNewRow()">+ Add Row</button>
+    </div>
+</div>
+
+<!-- Template for new rows -->
+<template id="rowTemplate">
+    <tr class="entry-row">
+        <td data-label="Agent">
+            <select class="agent-select">
+                <option value="" disabled selected>Select Agent</option>
+                {% for agent in form.agent_id.choices %}
+                <option value="{{ agent[0] }}">{{ agent[1] }}</option>
+                {% endfor %}
+            </select>
+        </td>
+        <td data-label="Category">
+            <select class="category-select">
+                <option value="" disabled selected>Select Category</option>
+                {% for category in form.category_id.choices %}
+                <option value="{{ category[0] }}">{{ category[1] }}</option>
+                {% endfor %}
+            </select>
+        </td>
+        <td data-label="Price"><input type="number" class="price-input" placeholder="0"></td>
+        <td data-label="Bags"><input type="number" class="bags-input" placeholder="0"></td>
+        <td data-label="Kgs"><input type="number" class="kgs-input" placeholder="0"></td>
+        <td><button type="button" class="commonButton" onclick="removeRow(this)"
+                style="background:none; color:var(--error-color); padding:0;">&times; Remove Row</button></td>
+    </tr>
+</template>
+
+<h2>
+    Reports List
+    <input type="date" id="report-date" onchange="filterReports()" style="margin-left: 10px;">
+</h2>
+<table class="reports-list-table">
+    <thead>
+        <tr>
+            <th>Agent</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Bags</th>
+            <th>Kgs</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for report in reports %}
+        <tr class="report-item-row" onclick="toggleActions(this)">
+            <td data-label="Agent">{{ report.agent.agentName }}</td>
+            <td data-label="Category">{{ report.category.categoryCode }}</td>
+            <td data-label="Price">₹{{ report.price }}</td>
+            <td data-label="Bags">{{ report.bags }}</td>
+            <td data-label="Kgs">{{ report.kgs }}</td>
+        </tr>
+        <tr class="action-row" style="display: none;">
+            <td colspan="5" style="text-align: center;">
+                <button class="commonButton"
+                    onclick="editReport('{{ report.id }}', '{{ report.date.strftime('%Y-%m-%d') }}', '{{ report.agent_id }}', '{{ report.category_id }}', '{{ report.price }}', '{{ report.bags }}', '{{ report.kgs }}')">
+                    Edit
+                </button>
+                <form id="delete-form-{{ report.id }}" method="POST"
+                    action="{{ url_for('report.delete_report', report_id=report.id) }}" style="display:inline;">
+                    <button class="commonButton" type="button"
+                        onclick="showModal('Confirm Delete', 'Are you sure you want to delete this report?', () => document.getElementById('delete-form-{{ report.id }}').submit())"
+                        style="background-color: var(--error-color, red); color: white;">
+                        Delete
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

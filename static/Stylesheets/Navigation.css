@@ -1,0 +1,72 @@
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+.sidepanel {
+  width: 0;
+  position: fixed;
+  z-index: 1;
+  height: 100%;
+  top: 0;
+  left: 0;
+  background-color: #776B5D;
+  overflow-x: hidden;
+  transition: 0.5s;
+  padding-top: 60px;
+  z-index: 19999;
+}
+
+.sidepanel a {
+  padding: 8px 8px 8px 32px;
+  text-decoration: none;
+  font-size: 24px;
+  color: #EBE3D5;
+  display: block;
+  transition: 0.3s;
+}
+
+
+.sidepanel .closebtn {
+  position: absolute;
+  top: 0;
+  right: 25px;
+  font-size: 36px;
+}
+
+.openbtn {
+  font-size: 20px;
+  background-color: #776B5D;
+  color: white;
+  padding: 10px 15px;
+  border: none;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 100vw;
+  justify-content: center;
+  position: sticky;
+  top: 0;
+  z-index: 1999;
+  margin-bottom: 25px;
+}
+
+.openbtn .icon {
+  position: absolute;
+  cursor: pointer;
+  font-size: 25px;
+  left: 15px;
+}
+
+.openbtn .text {
+  flex: 1;
+  font-size: 28px;
+  text-align: center;
+  color: #EBE3D5;
+}
+
+
+.container {
+  padding: 20px;
+}

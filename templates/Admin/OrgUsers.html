@@ -1,0 +1,42 @@
+{% extends "Navigation.html" %}
+{% block title %}Users - {{ org.name }}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{url_for('static', filename='Stylesheets/Style.css')}}">
+
+<div style="margin: 40px auto; max-width: 1000px; padding: 0 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h1>Users in {{ org.name }}</h1>
+        <a href="{{ url_for('admin.dashboard') }}" class="commonButton">Back to Dashboard</a>
+    </div>
+
+    <div class="entry-container" style="margin-top: 20px;">
+        <table class="common-table" style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr style="border-bottom: 1px solid #ddd;">
+                    <td style="padding: 12px;">{{ user.username }}</td>
+                    <td style="padding: 12px;">{{ user.role }}</td>
+                    <td style="padding: 12px; text-align: center;">
+                        <span style="padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold;
+                            {% if user.is_active %}
+                                background-color: #e8f5e9; color: #2e7d32;
+                            {% else %}
+                                background-color: #ffebee; color: #c62828;
+                            {% endif %}">
+                            {{ "ACTIVE" if user.is_active else "INACTIVE" }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

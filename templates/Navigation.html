@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{url_for('static', filename='Stylesheets/Navigation.css')}}">
+  <title>{% block title %}{% endblock %}</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+
+  <div id="mySidepanel" class="sidepanel">
+    <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">×</a>
+    <a href="/home">Home</a>
+
+    {% if current_user.role == 'SUPER_ADMIN' %}
+    <a href="{{ url_for('admin.dashboard') }}" style="color: #ff9800;">Admin Dash</a>
+    {% endif %}
+
+    {% if current_user.role in ['SUPER_ADMIN', 'ORG_ADMIN'] %}
+    <a href="{{ url_for('org_admin.manage_users') }}" style="color: #4CAF50;">Manage Users</a>
+    {% endif %}
+
+    <a href="/report">Report</a>
+    <a href="/sale">Sale</a>
+    <a href="/category">Category</a>
+    <a href="/agent">Agent</a>
+    <a href="/logout">Logout</a>
+  </div>
+
+  <button class="openbtn" onclick="openNav()">
+    <div class="icon">☰</div>
+    <div class="text">Report</div>
+  </button>
+
+  <div id="main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-message" style="margin: 10px auto; max-width: 800px;">
+      {% for category, message in messages %}
+      <p style="text-align: center; color: {{ 'green' if category == 'success' else 'red' }}; font-weight: 500;">
+        {{ message }}
+      </p>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    {% block content %}
+    {% endblock %}
+  </div>
+
+  <!-- Global Custom Modal -->
+  <div id="customModal" class="modal-overlay hidden">
+    <div class="modal-content">
+      <h3 id="modalTitle">Confirm action</h3>
+      <p id="modalMessage">Are you sure you want to proceed?</p>
+      <div class="modal-actions">
+        <button id="modalCancel" class="commonButton" onclick="closeModal()">Cancel</button>
+        <button id="modalConfirm" class="commonButton saveButton">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openNav() {
+      document.getElementById("mySidepanel").style.width = "250px";
+    }
+
+    function closeNav() {
+      document.getElementById("mySidepanel").style.width = "0";
+    }
+
+    // Modal Logic
+    let modalConfirmCallback = null;
+
+    function showModal(title, message, callback) {
+      document.getElementById("modalTitle").innerText = title;
+      document.getElementById("modalMessage").innerText = message;
+      modalConfirmCallback = callback;
+      document.getElementById("customModal").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("customModal").classList.add("hidden");
+      modalConfirmCallback = null;
+    }
+
+    document.getElementById("modalConfirm").onclick = function () {
+      if (modalConfirmCallback) {
+        modalConfirmCallback();
+      }
+      closeModal();
+    };
+
+    window.onclick = function (event) {
+      let modal = document.getElementById("customModal");
+      if (event.target == modal) {
+        closeModal();
+      }
+    };
+  </script>
+
+</body>
+
+</html>

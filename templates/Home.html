@@ -1,0 +1,152 @@
+{% extends "Navigation.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+
+<style>
+    /* Responsive Graph Styling */
+    #graph {
+        width: 90%;
+        max-width: 1200px;
+        height: 500px;
+        margin: 20px auto;
+        padding: 10px;
+        border: 1px solid #ccc;
+        background: #f9f9f9;
+        border-radius: 8px;
+        box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    @media (max-width: 768px) {
+        #graph {
+            height: 400px;
+            width: 95%;
+        }
+    }
+
+    @media (max-width: 400px) {
+        #graph {
+            height: 350px;
+            width: 90%;
+        }
+    }
+</style>
+
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+<link rel="stylesheet" href="{{url_for('static', filename='Stylesheets/Style.css')}}">
+
+<div class="">
+    <h1>Generate Report</h1>
+    <div class="generateReport">
+        <input type="date" id="report-date">
+        <button onclick="generateReport()" class="commonButton generateBtn">Generate Report</button>
+    </div>
+</div>
+
+<div style="margin: 40px auto; max-width: 1200px; padding: 0 20px;">
+    <h1>Category Balance Dashboard</h1>
+    <div class="card-list" style="justify-content: center; margin: 0;">
+        {% for cat in categories %}
+        {% set bal = balances.get(cat.id) %}
+        <div class="card"
+            style="width: 300px; margin: 10px; background: #fff; border-top: 5px solid var(--primary-color);">
+            <h3 style="margin-bottom: 15px;">{{ cat.categoryName }}</h3>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px;">
+                <span><b>Stock:</b></span>
+                <span>{{ "%.2f"|format(bal.total_kgs if bal else 0) }} Kgs</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 14px;">
+                <span><b>Avg Price:</b></span>
+                <span style="color: var(--primary-color); font-weight: bold;">₹{{ bal.average_price if bal else 0
+                    }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<h1>View Price Trends</h1>
+<div class="graph-input-container">
+    <div class="graph-inner-container">
+        <label for="from-date"><b>Form: </b></label>
+        <input type="date" id="from-date" onchange="fetchGraphData()">
+    </div>
+    <div class="graph-inner-container">
+        <label for="to-date"><b>To: </label>
+        <input type="date" id="to-date" onchange="fetchGraphData()">
+    </div>
+    <div class="graph-inner-container">
+        <label for="category">Category:</label>
+        <select id="category" onchange="fetchGraphData()">
+            <option value="ALL">ALL</option>
+            {% for cat in categories %}
+            <option value="{{ cat.categoryCode }}">{{ cat.categoryName }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+
+<div id="graph"></div>
+
+<script>
+    function generateReport() {
+        let selectedDate = document.getElementById("report-date").value;
+        if (selectedDate) {
+            window.location.href = `/report/generate?date=${selectedDate}`;
+        } else {
+            alert("Please select a date.");
+        }
+    }
+
+    function fetchGraphData() {
+        let fromDate = document.getElementById("from-date").value;
+        let toDate = document.getElementById("to-date").value;
+        let category = document.getElementById("category").value;
+
+        if (!fromDate || !toDate) {
+            alert("Please select both dates.");
+            return;
+        }
+
+        fetch(`/report/graph?from_date=${fromDate}&to_date=${toDate}&category=${category}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    console.log(data.error);
+                } else {
+                    let layout = data.layout || {};
+                    layout.showlegend = true;
+                    layout.modebar = { remove: ["toImage"] };
+                    layout.dragmode = "zoom";
+                    layout.newselection = { mode: "x", active: true };
+
+                    // Extract unique dates from the data points
+                    let xValues = new Set();
+                    data.data.forEach(trace => {
+                        trace.x.forEach(date => xValues.add(date));
+                    });
+
+                    layout.xaxis = {
+                        tickformat: "%Y-%m-%d", // Show only Date
+                        title: "Date",
+                        tickvals: Array.from(xValues), // Show only actual data points
+                    };
+
+                    Plotly.newPlot("graph", data.data, layout, { displaylogo: false });
+                }
+            })
+            .catch(error => console.error("Error loading graph:", error));
+    }
+
+    window.onload = function () {
+        let today = new Date();
+        let sevenDaysAgo = new Date();
+        sevenDaysAgo.setDate(today.getDate() - 7);
+
+        document.getElementById("from-date").value = sevenDaysAgo.toISOString().split('T')[0];
+        document.getElementById("to-date").value = today.toISOString().split('T')[0];
+        document.getElementById("report-date").value = today.toISOString().split('T')[0];
+
+        fetchGraphData();
+    };
+</script>
+{% endblock %}

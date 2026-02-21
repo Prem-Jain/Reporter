@@ -1,0 +1,78 @@
+{% extends "Navigation.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{url_for('static', filename='Stylesheets/Style.css')}}">
+
+<div style="margin: 40px auto; max-width: 1200px; padding: 0 20px;">
+    <h1>Admin Dashboard</h1>
+
+    <div class="entry-container">
+        <h2>Pending Registration Requests</h2>
+        <table class="common-table" style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr>
+                    <th>Org Name</th>
+                    <th>Admin Username</th>
+                    <th>Date</th>
+                    <th style="padding: 12px; text-align: center;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if requests %}
+                {% for req in requests %}
+                <tr style="border-bottom: 1px solid #ddd;">
+                    <td style="padding: 12px;">{{ req.org_name }}</td>
+                    <td style="padding: 12px;">{{ req.admin_username }}</td>
+                    <td style="padding: 12px;">{{ req.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td style="padding: 12px; text-align: center;">
+                        <form action="{{ url_for('admin.approve_request', request_id=req.id) }}" method="POST"
+                            style="display:inline;">
+                            <button type="submit" class="commonButton saveButton"
+                                style="padding: 8px 16px;">Approve</button>
+                        </form>
+                        <form action="{{ url_for('admin.reject_request', request_id=req.id) }}" method="POST"
+                            style="display:inline;">
+                            <button type="submit" class="commonButton"
+                                style="padding: 8px 16px; background-color: var(--error-color, red); color: white;">Reject</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="4" style="padding: 20px; text-align: center; color: #666;">No pending requests found.
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="entry-container" style="margin-top: 40px;">
+        <h2>Active Organizations</h2>
+        <div class="card-list" style="justify-content: flex-start; flex-wrap: wrap; display: flex;">
+            {% for org in organizations %}
+            <div class="card"
+                style="width: 300px; margin: 10px; border-top: 5px solid {{ 'var(--primary-color, #B0A695)' if org.is_active else '#ccc' }};">
+                <h3>{{ org.name }}</h3>
+                <p><b>Status:</b> <span style="color: {{ 'green' if org.is_active else 'red' }}">{{ "Active" if
+                        org.is_active else "Inactive" }}</span></p>
+                <p><b>Users:</b> {{ org.users|length }}</p>
+                <div style="margin-top: 15px; display: flex; gap: 10px;">
+                    <a href="{{ url_for('admin.view_org_users', org_id=org.id) }}" class="commonButton"
+                        style="text-decoration: none; font-size: 12px; padding: 5px 10px;">View Users</a>
+                    <form action="{{ url_for('admin.toggle_org_status', org_id=org.id) }}" method="POST"
+                        style="display:inline;">
+                        <button type="submit" class="commonButton"
+                            style="font-size: 12px; padding: 5px 10px; background-color: {{ '#f44336' if org.is_active else '#4CAF50' }}; color: white;">
+                            {{ "Deactivate" if org.is_active else "Activate" }}
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

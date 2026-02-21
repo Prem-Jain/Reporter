@@ -1,0 +1,108 @@
+/* Global Styles */
+body {
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    background: white;
+}
+
+/* Centered Login Container */
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    border-radius: 10px;
+    box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.1);
+    width: 350px;
+    text-align: center;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    background: #f9f9f9;
+}
+
+h2 {
+    color: #776B5D;
+    margin-bottom: 20px;
+    font-size: 24px;
+    font-weight: bold;
+    text-align: center;
+}
+
+/* Form Elements */
+form {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+p {
+    width: 100%;
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    color: #776B5D;
+    font-weight: 500;
+    margin: 10px 0;
+    text-align: left;
+}
+
+input[type="text"], input[type="password"] {
+    width: calc(100% - 20px);
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 16px;
+    background: white;
+    color: black;
+    outline: none;
+    transition: 0.3s;
+    margin: 5px auto;
+}
+
+input:focus {
+    border-color: #B0A695;
+}
+
+button {
+    background: #B0A695;
+    color: white !important;
+    border: none;
+    padding: 5px;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+    font-weight: bold;
+    width: 40%;
+    margin-top: 10px;
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.flash-message {
+    color: red;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+@media (max-width: 400px) {
+    .container {
+        width: 90%;
+        margin: 0px 10px;
+    }
+}
+
+.button-wrapper{
+    width: 100%;    
+    display: flex ;
+    justify-content: center;
+    color: white;
+}

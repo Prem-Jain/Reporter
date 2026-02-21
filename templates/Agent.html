@@ -1,0 +1,102 @@
+{% extends "Navigation.html" %}
+{% block title %}Agent{% endblock %}
+{% block content %}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="{{url_for('static', filename='Stylesheets/Style.css')}}">
+<h1>Agents</h1>
+<style>
+    h1,
+    h3 {
+        text-align: center;
+        color: #B0A695;
+    }
+</style>
+
+<!-- Flash Messages -->
+
+<!-- Agent List -->
+<div class="card-list">
+
+    <!-- Add/Edit Agent Form as a Card (Initially Hidden) -->
+    <div id="addAgentCard" class="card hidden">
+        <h3 id="agentFormTitle">Add a New Agent</h3>
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            <!-- No id here, only for new -->
+            <p><b>{{ form.agentName.label }}</b> <input type="text" name="agentName" required></p>
+            <p><b>{{ form.agentNum.label }}</b> <input type="text" name="agentNum" required></p>
+            <div style="text-align: center;">
+                {{ form.submit(class="commonButton saveButton") }}
+                <button type="button" onclick="cancelAddAgent()" class="cancelBtn commonButton">Cancel</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Add Agent Button as a Card -->
+    <div id="addAgentButton" class="card" onclick="toggleAddAgentForm()"
+        style="cursor: pointer; display: flex; align-items: center; justify-content: center;">
+        <h3 style="margin: 0;">➕ Add Agent</h3>
+    </div>
+
+    {% for agent in agents %}
+    <div class="card" id="card-{{ agent.id }}">
+        <!-- View Mode -->
+        <div id="view-{{ agent.id }}">
+            <h3>{{ agent.agentName }}</h3>
+            <p><b>Number: </b>{{ agent.agentNum }}</p>
+            <div style="display: flex; justify-content: center; padding: 5px;">
+                <button class="commonButton" onclick="showEditAgent('{{ agent.id }}')">Edit</button>
+                <form id="delete-form-{{ agent.id }}" method="POST"
+                    action="{{ url_for('agent.delete_agent', agent_id=agent.id) }}" style="display:inline;">
+                    <button type="button" class="commonButton"
+                        onclick="showModal('Confirm Delete', 'Are you sure you want to delete this agent?', () => document.getElementById('delete-form-{{ agent.id }}').submit())"
+                        style="background-color: var(--error-color, red); color: white;">
+                        Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Edit Mode -->
+        <div id="edit-{{ agent.id }}" class="hidden">
+            <h3>Edit Agent</h3>
+            <form method="POST">
+                {{ form.hidden_tag() }}
+                <input type="hidden" name="agent_id" value="{{ agent.id }}">
+                <p><b>Name: </b> <input type="text" name="agentName" value="{{ agent.agentName }}" required></p>
+                <p><b>Number: </b> <input type="text" name="agentNum" value="{{ agent.agentNum }}" required></p>
+                <div style="text-align: center;">
+                    <button type="submit" class="commonButton saveButton">Update</button>
+                    <button type="button" class="commonButton"
+                        style="background-color: var(--error-color, red); color: white;"
+                        onclick="hideEditAgent('{{ agent.id }}')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+    function toggleAddAgentForm() {
+        document.getElementById("addAgentCard").classList.remove("hidden");
+        document.getElementById("addAgentButton").classList.add("hidden");
+    }
+
+    function cancelAddAgent() {
+        document.getElementById("addAgentCard").classList.add("hidden");
+        document.getElementById("addAgentButton").classList.remove("hidden");
+    }
+
+    function showEditAgent(id) {
+        document.getElementById("view-" + id).classList.add("hidden");
+        document.getElementById("edit-" + id).classList.remove("hidden");
+    }
+
+    function hideEditAgent(id) {
+        document.getElementById("edit-" + id).classList.add("hidden");
+        document.getElementById("view-" + id).classList.remove("hidden");
+    }
+</script>
+{% endblock %}

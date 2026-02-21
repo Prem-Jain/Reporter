@@ -1,0 +1,114 @@
+{% extends "Navigation.html" %}
+
+{% block title %}Sales Management{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{url_for('static', filename='Stylesheets/Style.css')}}">
+<div class="container">
+    <h1>Sales Management</h1>
+
+    <div class="entry-container">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+            <h2 style="margin: 0;">Record Sales</h2>
+            <div>
+                <label><b>Sale Date: </b></label>
+                <input type="date" id="batch-date">
+            </div>
+        </div>
+
+        <table class="entry-table" id="entryTable">
+            <thead>
+                <tr>
+                    <th style="width: 20%;">Category</th>
+                    <th style="width: 25%;">Customer Name</th>
+                    <th style="width: 15%;">Price</th>
+                    <th style="width: 15%;">Bags</th>
+                    <th style="width: 15%;">Kgs</th>
+                    <th style="width: 10%;"></th>
+                </tr>
+            </thead>
+            <tbody id="entryBody">
+                <!-- Rows added via JS -->
+            </tbody>
+        </table>
+
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+            <button type="button" class="commonButton saveButton" style="flex: 1; padding: 12px;"
+                onclick="saveBatch()">Save All Sales</button>
+            <button type="button" class="commonButton" style="padding: 12px; background-color: #eee;"
+                onclick="addNewRow()">+ Add Row</button>
+        </div>
+    </div>
+
+    <div style="margin-top: 40px;">
+        <h2>Sales Records</h2>
+        <div class="graph-input-container">
+            <div class="graph-inner-container">
+                <label><b>View Date: </b></label>
+                <input type="date" id="filter-date" onchange="filterSales()">
+            </div>
+        </div>
+
+        <table id="salesTable">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Category</th>
+                    <th>Customer</th>
+                    <th>Price</th>
+                    <th>Bags</th>
+                    <th>Kgs</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if sales %}
+                {% for sale in sales %}
+                <tr>
+                    <td>{{ sale.date.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ sale.category.categoryName }}</td>
+                    <td>{{ sale.customer_name }}</td>
+                    <td>₹{{ sale.price }}</td>
+                    <td>{{ sale.bags }}</td>
+                    <td>{{ sale.kgs }}</td>
+                    <td>
+                        <form action="{{ url_for('sale.delete_sale', id=sale.id) }}" method="POST"
+                            style="display:inline;" onsubmit="return confirmDelete(event, this)">
+                            <button type="submit" class="commonButton"
+                                style="background:none; color:var(--error-color); padding:0;">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="7">No sales found for the selected date.</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Template for new rows -->
+<template id="rowTemplate">
+    <tr class="entry-row">
+        <td>
+            <select class="category-select">
+                <option value="" disabled selected>Select Category</option>
+                {% for category in categories %}
+                <option value="{{ category.id }}">{{ category.categoryName }}</option>
+                {% endfor %}
+            </select>
+        </td>
+        <td><input type="text" class="customer-input" placeholder="Customer Name"></td>
+        <td><input type="number" class="price-input" placeholder="0"></td>
+        <td><input type="number" class="bags-input" placeholder="0"></td>
+        <td><input type="number" class="kgs-input" placeholder="0"></td>
+        <td><button type="button" class="commonButton" onclick="removeRow(this)"
+                style="background:none; color:var(--error-color); padding:0;">&times;</button></td>
+    </tr>
+</template>
+
+<script src="{{ url_for('static', filename='js/sale.js') }}"></script>
+{% endblock %}
